@@ -2,7 +2,7 @@
    The hero gets the live animation; the turquoise-blue blocks get a still frame of the same flag. */
 (function(){
 var FS=`precision highp float;
-uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT,BOOST;
+uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT,BOOST,DEEP;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* the v2 hero background, p in pixels, y down */
@@ -16,6 +16,9 @@ vec3 v2(vec2 p){
  c=mix(c,vec3(.173,.839,.753),.28*max(0.,1.-r/.7));
  vec2 v=(p/R-vec2(.55,.45))/vec2(1.3,1.1);float rv=length(v);
  c=mix(c,vec3(.012,.078,.149),.45*smoothstep(.52,1.,rv));
+ /* DEEP: the corners sink into a deep blue for more depth and contrast */
+ vec2 dq=(p/R-vec2(.5,.48))/vec2(.5,.52);float dr=length(dq);
+ c=mix(c,vec3(.016,.07,.19),DEEP*.78*smoothstep(.62,1.38,dr));
  return c;}
 /* the wave: bands running down, tilted like the reference (rising to the right) */
 float wave(vec2 n,float t){
@@ -63,11 +66,11 @@ void main(){
  gl_FragColor=vec4(col,1.);}`;
 var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* soft relief: the ribs only hint at the glass, the colour depth and the light carry the picture */
-var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0},RIB=16,STILL_T=1.2;
+var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0,DEEP:0},RIB=16,STILL_T=1.2;
 /* a page may make the hero light brighter: window.RFLAG_HERO={STR:..,BOOST:..} set before this script */
 if(window.RFLAG_HERO)for(var hk in window.RFLAG_HERO)P[hk]=window.RFLAG_HERO[hk];
 /* blocks carry text on top: the same pattern with quieter light and relief, so white text stays readable */
-var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.16,REL:.26,FLG:1.6,BOOST:0};
+var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.16,REL:.26,FLG:1.6,BOOST:0,DEEP:0};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function prog(gl,PP){
  function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
