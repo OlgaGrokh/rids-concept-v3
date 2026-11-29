@@ -2,7 +2,7 @@
    The hero gets the live animation; the turquoise-blue blocks get a still frame of the same flag. */
 (function(){
 var FS=`precision highp float;
-uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG;
+uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* the v2 hero background, p in pixels, y down */
@@ -33,6 +33,8 @@ void main(){
  float i=floor(xw/w),u=fract(xw/w);
  float xs=(i+.5)*w+(u-.5)*w*MAG;
  float ys=fc.y+(h1(i)-.5)*w*.5*REL;
+ /* FLAT: the same colour, folds and light, without the ribs */
+ if(FLAT>.5){xs=fc.x;ys=fc.y;u=.5;}
  ys+=FLG*R.y*.035*sin(xs/R.x*6.5-t*.9)*(.3+.7*xs/R.x);
  vec2 sp=vec2(xs,ys);
  vec3 col=v2(sp);
@@ -70,7 +72,7 @@ function prog(gl,PP){
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;gl.useProgram(p);
  var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  var al=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
- var U={};['R','T','RW','DPR'].concat(Object.keys(PP)).forEach(function(n){U[n]=gl.getUniformLocation(p,n)});
+  var U={};['R','T','RW','DPR','FLAT'].concat(Object.keys(PP)).forEach(function(n){U[n]=gl.getUniformLocation(p,n)});
  for(var k in PP)gl.uniform1f(U[k],PP[k]);
  return U}
 function frame(gl,U,W,H,cssW,dpr,t){
@@ -93,6 +95,7 @@ if(cv){var gl=cv.getContext('webgl',{antialias:false,alpha:false});var U=gl&&pro
 
 /* 2. the turquoise-blue blocks: a still frame of the same flag, drawn to each block's size */
 var SEL='.panel--grad,.panel--deep,.modal__box,.nlead__fig,.art__fig,.ksv__i';
+var FLAT_SEL='.ksv__i'; /* the services plaque keeps the gradient without ribs */
 var els=[].slice.call(document.querySelectorAll(SEL));if(!els.length)return;
 var sc=document.createElement('canvas'),sg=sc.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true}),SU=sg&&prog(sg,PS);if(!SU)return;
 var q=[],busy=false;
@@ -101,7 +104,7 @@ function paint(el){var r=el.getBoundingClientRect(),w=Math.round(r.width),h=Math
  if(q.indexOf(el)<0)q.push(el);pump()}
 function pump(){if(busy||!q.length)return;busy=true;var el=q.shift(),r=el.getBoundingClientRect(),w=r.width,h=r.height;
  var dpr=Math.min(window.devicePixelRatio||1,2),k=Math.min(dpr,2600/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k);
- sc.width=W;sc.height=H;frame(sg,SU,W,H,w,k,STILL_T);
+ sc.width=W;sc.height=H;sg.uniform1f(SU.FLAT,el.matches(FLAT_SEL)?1:0);frame(sg,SU,W,H,w,k,STILL_T);
  sc.toBlob(function(b){busy=false;if(b){var u=URL.createObjectURL(b);if(el._rfu)URL.revokeObjectURL(el._rfu);el._rfu=u;
    el.style.backgroundImage='url('+u+')';el.style.backgroundSize='100% 100%';el.style.backgroundPosition='center';el.classList.add('rf')}pump()},'image/png')}
 var tm=null,ro=new ResizeObserver(function(es){es.forEach(function(e){var el=e.target;clearTimeout(el._rft);el._rft=setTimeout(function(){paint(el)},140)})});
