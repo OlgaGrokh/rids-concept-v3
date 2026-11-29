@@ -2,7 +2,7 @@
    The hero gets the live animation; the turquoise-blue blocks get a still frame of the same flag. */
 (function(){
 var FS=`precision highp float;
-uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT;
+uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT,BOOST;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* the v2 hero background, p in pixels, y down */
@@ -53,18 +53,21 @@ void main(){
  col*=1.-.14*REL*smoothstep(.55,1.,u);
  /* light of the wave rides the ribs: strongest on each rib's rounded face */
  vec3 glow=vec3(.30,.86,.78);
- col=mix(col,glow,clamp(W*STR*(.35+.65*lens),0.,.6));
+ col=mix(col,glow,clamp(W*STR*(.35+.65*lens),0.,.6+.2*BOOST));
  float spec=exp(-pow((u-.27)/.06,2.));
  col+=vec3(.55,.95,.90)*spec*(.02+.14*W)*REL;
  float rim=exp(-pow((u-.06)/.03,2.));col+=vec3(.4,.9,.85)*rim*.05*W*REL;
- col=min(col,vec3(.62,.93,.88));
+ col+=vec3(.45,.95,.88)*W*W*.10*BOOST*(.4+.6*lens);
+ col=min(col,vec3(.62,.93,.88)+vec3(.12,.05,.07)*BOOST);
  col+=(h2(fc+fract(t))-.5)/255.;
  gl_FragColor=vec4(col,1.);}`;
 var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* soft relief: the ribs only hint at the glass, the colour depth and the light carry the picture */
-var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6},RIB=16,STILL_T=1.2;
+var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0},RIB=16,STILL_T=1.2;
+/* a page may make the hero light brighter: window.RFLAG_HERO={STR:..,BOOST:..} set before this script */
+if(window.RFLAG_HERO)for(var hk in window.RFLAG_HERO)P[hk]=window.RFLAG_HERO[hk];
 /* blocks carry text on top: the same pattern with quieter light and relief, so white text stays readable */
-var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.16,REL:.26,FLG:1.6};
+var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.16,REL:.26,FLG:1.6,BOOST:0};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function prog(gl,PP){
  function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
