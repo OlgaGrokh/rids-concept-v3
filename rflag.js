@@ -94,8 +94,8 @@ if(cv){var gl=cv.getContext('webgl',{antialias:false,alpha:false});var U=gl&&pro
   draw(performance.now());cv.classList.add('on');go()}}
 
 /* 2. the turquoise-blue blocks: a still frame of the same flag, drawn to each block's size */
-var SEL='.panel--grad,.panel--deep,.modal__box,.nlead__fig,.art__fig,.ksv__i';
-var FLAT_SEL='.ksv__i'; /* the services plaque keeps the gradient without ribs */
+var SEL='.panel--grad,.panel--deep,.modal__box,.nlead__fig,.art__fig,.ksv__i,.foot--flag';
+var FLAT_SEL='.ksv__i,[data-rf-flat]'; /* the services plaque keeps the gradient without ribs */
 var els=[].slice.call(document.querySelectorAll(SEL));if(!els.length)return;
 var sc=document.createElement('canvas'),sg=sc.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true}),SU=sg&&prog(sg,PS);if(!SU)return;
 var q=[],busy=false;
