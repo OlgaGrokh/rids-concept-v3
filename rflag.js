@@ -32,7 +32,7 @@ void main(){
  float xw=fc.x+w*.22*sin(fc.x/w*.41)+w*.14*sin(fc.x/w*.13+1.);
  float i=floor(xw/w),u=fract(xw/w);
  float xs=(i+.5)*w+(u-.5)*w*MAG;
- float ys=fc.y+(h1(i)-.5)*w*.5;
+ float ys=fc.y+(h1(i)-.5)*w*.5*REL;
  ys+=FLG*R.y*.035*sin(xs/R.x*6.5-t*.9)*(.3+.7*xs/R.x);
  vec2 sp=vec2(xs,ys);
  vec3 col=v2(sp);
@@ -53,30 +53,33 @@ void main(){
  vec3 glow=vec3(.30,.86,.78);
  col=mix(col,glow,clamp(W*STR*(.35+.65*lens),0.,.6));
  float spec=exp(-pow((u-.27)/.06,2.));
- col+=vec3(.55,.95,.90)*spec*(.035+.20*W)*REL;
- float rim=exp(-pow((u-.06)/.03,2.));col+=vec3(.4,.9,.85)*rim*.05*W;
+ col+=vec3(.55,.95,.90)*spec*(.02+.14*W)*REL;
+ float rim=exp(-pow((u-.06)/.03,2.));col+=vec3(.4,.9,.85)*rim*.05*W*REL;
  col=min(col,vec3(.62,.93,.88));
  col+=(h2(fc+fract(t))-.5)/255.;
  gl_FragColor=vec4(col,1.);}`;
 var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
-var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.8,SPD:.7,STR:.34,REL:1.1,FLG:1.6},RIB=16,STILL_T=1.2;
+/* soft relief: the ribs only hint at the glass, the colour depth and the light carry the picture */
+var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6},RIB=16,STILL_T=1.2;
+/* blocks carry text on top: the same pattern with quieter light and relief, so white text stays readable */
+var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.16,REL:.26,FLG:1.6};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function prog(gl){
+function prog(gl,PP){
  function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
  var p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);
  if(!gl.getProgramParameter(p,gl.LINK_STATUS))return null;gl.useProgram(p);
  var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
  var al=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
- var U={};['R','T','RW','DPR'].concat(Object.keys(P)).forEach(function(n){U[n]=gl.getUniformLocation(p,n)});
- for(var k in P)gl.uniform1f(U[k],P[k]);
+ var U={};['R','T','RW','DPR'].concat(Object.keys(PP)).forEach(function(n){U[n]=gl.getUniformLocation(p,n)});
+ for(var k in PP)gl.uniform1f(U[k],PP[k]);
  return U}
 function frame(gl,U,W,H,cssW,dpr,t){
  gl.viewport(0,0,W,H);gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform1f(U.DPR,dpr);
- gl.uniform1f(U.RW,RIB*Math.max(.6,Math.min(1,cssW/1200)));gl.drawArrays(gl.TRIANGLES,0,3)}
+ gl.uniform1f(U.RW,RIB);gl.drawArrays(gl.TRIANGLES,0,3)}
 
 /* 1. the hero: live flag */
 var cv=document.getElementById('rflag');
-if(cv){var gl=cv.getContext('webgl',{antialias:false,alpha:false});var U=gl&&prog(gl);
+if(cv){var gl=cv.getContext('webgl',{antialias:false,alpha:false});var U=gl&&prog(gl,P);
  if(U){var vis=true,run=false,t0=performance.now();
   var draw=function(now){var dpr=Math.min(window.devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight,W=Math.round(w*dpr),H=Math.round(h*dpr);
    if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
@@ -91,7 +94,7 @@ if(cv){var gl=cv.getContext('webgl',{antialias:false,alpha:false});var U=gl&&pro
 /* 2. the turquoise-blue blocks: a still frame of the same flag, drawn to each block's size */
 var SEL='.panel--grad,.panel--deep,.modal__box,.nlead__fig,.art__fig,.ksv__i';
 var els=[].slice.call(document.querySelectorAll(SEL));if(!els.length)return;
-var sc=document.createElement('canvas'),sg=sc.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true}),SU=sg&&prog(sg);if(!SU)return;
+var sc=document.createElement('canvas'),sg=sc.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true}),SU=sg&&prog(sg,PS);if(!SU)return;
 var q=[],busy=false;
 function paint(el){var r=el.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<40||h<40)return;
  var key=w+'x'+h;if(el.dataset.rf===key)return;el.dataset.rf=key;
