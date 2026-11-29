@@ -102,7 +102,7 @@ if(cv){var gl=cv.getContext('webgl',{antialias:false,alpha:false});var U=gl&&pro
 /* 2. the turquoise-blue blocks: a still frame of the same flag, drawn to each block's size */
 var SEL='.panel--grad,.panel--deep,.modal__box,.nlead__fig,.art__fig,.ksv__i,.foot--flag';
 var FLAT_SEL='.ksv__i,[data-rf-flat]'; /* the services plaque keeps the gradient without ribs */
-var els=[].slice.call(document.querySelectorAll(SEL));if(!els.length)return;
+var els=[].slice.call(document.querySelectorAll(SEL)).filter(function(e){return !e.classList.contains('rf-soft')}); /* .rf-soft keeps its CSS gradient */if(!els.length)return;
 var sc=document.createElement('canvas'),sg=sc.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:true}),SU=sg&&prog(sg,PS);if(!SU)return;
 var q=[],busy=false;
 function paint(el){var r=el.getBoundingClientRect(),w=Math.round(r.width),h=Math.round(r.height);if(w<40||h<40)return;
