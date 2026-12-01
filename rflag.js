@@ -2,7 +2,7 @@
    The hero gets the live animation; the turquoise-blue blocks get a still frame of the same flag. */
 (function(){
 var FS=`precision highp float;
-uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT,BOOST,DEEP;
+uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT,BOOST,DEEP,DEPTH;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* the v2 hero background, p in pixels, y down */
@@ -19,6 +19,10 @@ vec3 v2(vec2 p){
  /* DEEP: the corners sink into a deep blue for more depth and contrast */
  vec2 dq=(p/R-vec2(.5,.48))/vec2(.5,.52);float dr=length(dq);
  c=mix(c,vec3(.016,.07,.19),DEEP*.78*smoothstep(.62,1.38,dr));
+ /* DEPTH: less saturated, darker, the left edge deeper */
+ c=mix(c,vec3(dot(c,vec3(.30,.56,.14))),DEPTH*.30);
+ c*=1.-DEPTH*.14;
+ c*=1.-DEPTH*.20*(1.-smoothstep(0.,.6,p.x/R.x));
  return c;}
 /* the wave: bands running down, tilted like the reference (rising to the right) */
 float wave(vec2 n,float t){
@@ -55,7 +59,7 @@ void main(){
  col*=mix(1.,.66+.34*edge,REL);
  col*=1.-.14*REL*smoothstep(.55,1.,u);
  /* light of the wave rides the ribs: strongest on each rib's rounded face */
- vec3 glow=vec3(.30,.86,.78);
+ vec3 glow=mix(vec3(.30,.86,.78),vec3(.40,.70,.72),DEPTH);
  col=mix(col,glow,clamp(W*STR*(.35+.65*lens),0.,.6+.2*BOOST));
  float spec=exp(-pow((u-.27)/.06,2.));
  col+=vec3(.55,.95,.90)*spec*(.02+.14*W)*REL;
@@ -66,11 +70,12 @@ void main(){
  gl_FragColor=vec4(col,1.);}`;
 var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* soft relief: the ribs only hint at the glass, the colour depth and the light carry the picture */
-var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0,DEEP:0},RIB=16,STILL_T=1.2;
+/* ribs 64 px everywhere (Olga 01.12: wider ribs, a deeper colour — more businesslike); DEPTH: closer to the v2 hero */
+var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0,DEEP:0,DEPTH:0},RIB=64,STILL_T=1.2;
 /* a page may make the hero light brighter: window.RFLAG_HERO={STR:..,BOOST:..} set before this script */
 if(window.RFLAG_HERO)for(var hk in window.RFLAG_HERO)P[hk]=window.RFLAG_HERO[hk];
 /* blocks carry text on top: the same pattern with quieter light and relief, so white text stays readable */
-var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.16,REL:.26,FLG:1.6,BOOST:0,DEEP:0};
+var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.0,SPD:.7,STR:.16,REL:.20,FLG:1.6,BOOST:0,DEEP:0,DEPTH:1};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function prog(gl,PP){
  function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
