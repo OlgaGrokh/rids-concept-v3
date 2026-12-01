@@ -70,8 +70,8 @@ void main(){
  gl_FragColor=vec4(col,1.);}`;
 var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* soft relief: the ribs only hint at the glass, the colour depth and the light carry the picture */
-/* ribs 64 px everywhere (Olga 01.12: wider ribs, a deeper colour — more businesslike); DEPTH: closer to the v2 hero */
-var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0,DEEP:0,DEPTH:0},RIB=64,STILL_T=1.2;
+/* ribs 32 px everywhere — variant 1 «рёбра ×2», approved by the client (Olga 01.12); DEPTH: closer to the v2 hero */
+var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0,DEEP:0,DEPTH:0},RIB=32,STILL_T=1.2;
 /* a page may make the hero light brighter: window.RFLAG_HERO={STR:..,BOOST:..} set before this script */
 if(window.RFLAG_HERO)for(var hk in window.RFLAG_HERO)P[hk]=window.RFLAG_HERO[hk];
 /* blocks carry text on top: the same pattern with quieter light and relief, so white text stays readable */
