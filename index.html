@@ -763,8 +763,10 @@ html body #hero .fx .fxp{background:transparent!important;box-shadow:none!import
 .u7{margin-top:0!important;padding-top:var(--sec)!important}
 @media(max-width:759px){.u7{padding-top:var(--sec)!important}}
 .hero .fx[data-fx]{display:none!important}
-#hero.hero--v2{padding-bottom:0}
-#hero .htext{padding-bottom:clamp(96px,9vw,132px)}
+/* the title and the lead centred between the header and the running line (Olga 01.12) */
+#hero.hero--v2{padding:86px 0 60px!important;align-items:center!important;justify-content:center!important}
+#hero.hero--v2>.wrap{align-self:center}
+#hero .htext{padding-bottom:0!important}
 .tkr{position:absolute;left:0;right:0;bottom:0;z-index:4;height:60px;display:flex;align-items:center;overflow:hidden;color:#fff;
  background:linear-gradient(180deg,rgba(6,40,62,0) 0%,rgba(6,40,62,.28) 100%);border-top:1px solid rgba(255,255,255,.16);
  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
@@ -783,7 +785,7 @@ html body #hero .fx .fxp{background:transparent!important;box-shadow:none!import
 .tk-n .tk-ar{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);transition:background-color .2s,color .2s}
 .tk-n .tk-ar svg{width:12px;height:12px}
 .tk-n:hover .tk-ar{background:#fff;color:#0E9C93}
-@media(max-width:759px){.tkr{height:52px}.tk-i{font-size:14px;padding:0 16px}.tk-i+.tk-i::before{margin:0 16px 0 -16px}#hero .htext{padding-bottom:84px}}
+@media(max-width:759px){.tkr{height:52px}.tk-i{font-size:14px;padding:0 16px}.tk-i+.tk-i::before{margin:0 16px 0 -16px}#hero.hero--v2{padding:86px 0 52px!important;min-height:min(88svh,760px)!important}}
 @media(prefers-reduced-motion:reduce){.tkr__t{animation:none}}
 </style></head><body>
 <header class="hdr sc" id="hdr"><a class="logo v2l" href="#" aria-label="Российско-Индийский деловой Совет"><picture><source srcset="img/logo/ridc-logo-static.svg" media="(prefers-reduced-motion: reduce)"><img src="img/logo/ridc-logo-anim.svg" alt="Российско-Индийский деловой Совет" width="217" height="60"></picture></a>
