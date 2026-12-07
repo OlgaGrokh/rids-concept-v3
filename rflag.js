@@ -65,7 +65,10 @@ void main(){
  /* PULSE: now and then a warm and a cool impulse run across the cloth along the folds, lighting them up and fading */
  float pa=fract(t/9.),pb=fract(t/9.+.5);
  float along=mix(nn.x*1.25+(1.-nn.y)*.35,(nn.x*R.x/R.y+(1.-nn.y))*.62,DIAG);
- float gA=exp(-pow((along-(pa*2.2-.4))/.17,2.)),gB=exp(-pow((along-(pb*2.2-.4))/.17,2.));
+ /* Olga 07.12: the impulse runs its whole way and leaves past the far corner — the path is measured on this screen
+    (its far end plus a margin of more than three band widths), so it never switches off while still on screen */
+ float aEnd=mix(1.6,(R.x/R.y+1.)*.62,DIAG)+.6,aLen=aEnd+.6;
+ float gA=exp(-pow((along-(pa*aLen-.6))/.17,2.)),gB=exp(-pow((along-(pb*aLen-.6))/.17,2.));
  float lit=.45+.55*max(0.,fold);
  col=mix(col,vec3(.93,.60,.30),PULSE*.34*gA*lit);
  col=mix(col,vec3(.40,.52,.95),PULSE*.32*gB*lit);
