@@ -1,8 +1,13 @@
-/* Concept v3: the ribbed glass "waving flag" (variant 7).
+/* Concept v3 hero (Olga 07.12): «Полосы + диагональ» — built by tools/v3-hero-combo.js from drafts/v3-hero-bg/rflag-x.js */
+/* DRAFT copy of publish/rids-concept-v3/rflag.js for the «Вариант 1» refinements (Olga 04.12): same flag, colour, depth and
+   motion, with switchable surfaces — window.RFX_SET(name): now | silk | waves | breath | silkpulse | diag | combo.
+   Extra uniforms (0 = the original): SILK (no ribs, silk folds and weave), SOFT (wide soft waves), PULSE (rare warm/cool
+   impulses), DIAG (waves and folds along the 45° diagonal of the logo).
+   Concept v3: the ribbed glass "waving flag" (variant 7).
    The hero gets the live animation; the turquoise-blue blocks get a still frame of the same flag. */
 (function(){
 var FS=`precision highp float;
-uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT,BOOST,DEEP,DEPTH;
+uniform vec2 R;uniform float T,RW,DPR,WID,ECHO,AMP,MAG,SPD,STR,REL,FLG,FLAT,BOOST,DEEP,DEPTH,SILK,SOFT,PULSE,DIAG,SAW,GRAIN;
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 /* the v2 hero background, p in pixels, y down */
@@ -26,7 +31,7 @@ vec3 v2(vec2 p){
  return c;}
 /* the wave: bands running down, tilted like the reference (rising to the right) */
 float wave(vec2 n,float t){
- float c=-.50*n.x+AMP*sin(n.x*4.2+.6);
+ float c=mix(-.50*n.x,-n.x*R.x/R.y*.62,DIAG)+AMP*sin(n.x*4.2+.6);
  c+=FLG*(.07*sin(n.x*6.5-t*.9)+.03*sin(n.x*11.-t*1.4))*(.3+.7*n.x);
  float ph=(n.y-c)*4.4-t*SPD;
  float s=.5+.5*sin(ph);
@@ -41,19 +46,33 @@ void main(){
  float xs=(i+.5)*w+(u-.5)*w*MAG;
  float ys=fc.y+(h1(i)-.5)*w*.5*REL;
  /* FLAT: the same colour, folds and light, without the ribs */
- if(FLAT>.5){xs=fc.x;ys=fc.y;u=.5;}
+ if(FLAT>.5||SILK>.5){xs=fc.x;ys=fc.y;u=.5;}
  ys+=FLG*R.y*.035*sin(xs/R.x*6.5-t*.9)*(.3+.7*xs/R.x);
  vec2 sp=vec2(xs,ys);
  vec3 col=v2(sp);
  /* flag folds: broad diagonal light and shade, growing toward the free edge */
- vec2 nn=sp/R;float fph=nn.x*6.5-nn.y*1.6-t*.9;
+ vec2 nn=sp/R;float fph=mix(nn.x*6.5-nn.y*1.6,(nn.x*R.x/R.y+nn.y)*3.6,DIAG)-t*.9;
  float fold=sin(fph)*(.35+.65*nn.x);
  col*=1.+FLG*(.16*fold);
  col=mix(col,col*vec3(.86,.93,1.05),FLG*.5*max(0.,-fold));
+ /* SILK: softer second fold, a turquoise sheen on the lit side, the fine plain weave of the cloth */
+ float fold2=sin(fph*.47+1.3+nn.y*2.)*.6;
+ float TX=max(SILK,GRAIN); /* GRAIN: the silk sheen and weave on any surface, without removing the stripes */
+ col*=1.+TX*.09*fold2;
+ col=mix(col,vec3(.42,.86,.80),TX*.16*max(0.,fold)*(.4+.6*nn.x));
+ float cell=1.6*DPR,wv=mod(floor(fc.x/cell)+floor(fc.y/cell),2.);
+ col*=1.+TX*(wv-.5)*.07;
+ /* PULSE: now and then a warm and a cool impulse run across the cloth along the folds, lighting them up and fading */
+ float pa=fract(t/9.),pb=fract(t/9.+.5);
+ float along=mix(nn.x*1.25+(1.-nn.y)*.35,(nn.x*R.x/R.y+(1.-nn.y))*.62,DIAG);
+ float gA=exp(-pow((along-(pa*2.2-.4))/.17,2.)),gB=exp(-pow((along-(pb*2.2-.4))/.17,2.));
+ float lit=.45+.55*max(0.,fold);
+ col=mix(col,vec3(.93,.60,.30),PULSE*.34*gA*lit);
+ col=mix(col,vec3(.40,.52,.95),PULSE*.32*gB*lit);
  float W=wave(sp/R,t);
  float nx=(u-.5)*2.;
  float lens=sqrt(max(0.,1.-nx*nx));
- float edge=smoothstep(0.,.05,u)*smoothstep(1.,.95,u);
+ float edge=smoothstep(0.,.05+.22*SOFT,u)*smoothstep(1.,.95-.22*SOFT,u);
  /* relief: rounded rib, a groove between ribs, the right side in shadow */
  col*=mix(1.,.80+.26*lens,REL);
  col*=mix(1.,.66+.34*edge,REL);
@@ -61,7 +80,12 @@ void main(){
  /* light of the wave rides the ribs: strongest on each rib's rounded face */
  vec3 glow=mix(vec3(.30,.86,.78),vec3(.40,.70,.72),DEPTH);
  col=mix(col,glow,clamp(W*STR*(.35+.65*lens),0.,.6+.2*BOOST));
- float spec=exp(-pow((u-.27)/.06,2.));
+ /* SAW: flat stripes with a small step at each joint (a notch, not a rounded rib): the face brightens gently across,
+    a thin shadow just after the step, a hairline of light just before it */
+ col*=1.+SAW*(u-.5)*.10;
+ col*=1.-SAW*.13*smoothstep(.05,0.,u);
+ col+=vec3(.30,.70,.66)*SAW*.035*smoothstep(.965,1.,u);
+ float spec=exp(-pow((u-.27-.08*SOFT)/(.06+.12*SOFT),2.));
  col+=vec3(.55,.95,.90)*spec*(.02+.14*W)*REL;
  float rim=exp(-pow((u-.06)/.03,2.));col+=vec3(.4,.9,.85)*rim*.05*W*REL;
  col+=vec3(.45,.95,.88)*W*W*.10*BOOST*(.4+.6*lens);
@@ -71,11 +95,11 @@ void main(){
 var VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 /* soft relief: the ribs only hint at the glass, the colour depth and the light carry the picture */
 /* ribs 32 px everywhere — variant 1 «рёбра ×2», approved by the client (Olga 01.12); DEPTH: closer to the v2 hero */
-var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0,DEEP:0,DEPTH:0},RIB=32,STILL_T=1.2;
+var P={WID:8,ECHO:.2,AMP:.05,MAG:-1.2,SPD:.7,STR:.34,REL:.38,FLG:1.6,BOOST:0,DEEP:0,DEPTH:0,SILK:0,SOFT:0,PULSE:0,DIAG:0,SAW:0,GRAIN:0},RIB=32,STILL_T=1.2;
 /* a page may make the hero light brighter: window.RFLAG_HERO={STR:..,BOOST:..} set before this script */
 if(window.RFLAG_HERO)for(var hk in window.RFLAG_HERO)P[hk]=window.RFLAG_HERO[hk];
 /* blocks carry text on top: the same pattern with quieter light and relief, so white text stays readable */
-var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.0,SPD:.7,STR:.16,REL:.20,FLG:1.6,BOOST:0,DEEP:0,DEPTH:1};
+var PS={WID:8,ECHO:.2,AMP:.05,MAG:-1.0,SPD:.7,STR:.16,REL:.20,FLG:1.6,BOOST:0,DEEP:0,DEPTH:1,SILK:0,SOFT:0,PULSE:0,DIAG:0,SAW:0,GRAIN:0};
 var RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function prog(gl,PP){
  function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x}
@@ -88,7 +112,7 @@ function prog(gl,PP){
  return U}
 function frame(gl,U,W,H,cssW,dpr,t){
  gl.viewport(0,0,W,H);gl.uniform2f(U.R,W,H);gl.uniform1f(U.T,t);gl.uniform1f(U.DPR,dpr);
- gl.uniform1f(U.RW,RIB);gl.drawArrays(gl.TRIANGLES,0,3)}
+ gl.uniform1f(U.RW,U.__rib||RIB);gl.drawArrays(gl.TRIANGLES,0,3)}
 
 /* 1. the hero: live flag */
 var cv=document.getElementById('rflag');
@@ -102,7 +126,22 @@ if(cv){var gl=cv.getContext('webgl',{antialias:false,alpha:false});var U=gl&&pro
   new IntersectionObserver(function(e){vis=e[0].isIntersecting;go()}).observe(cv);
   document.addEventListener('visibilitychange',go);
   addEventListener('resize',function(){draw(performance.now())});
-  draw(performance.now());cv.classList.add('on');go()}}
+  draw(performance.now());cv.classList.add('on');go();
+  /* surfaces for the comparison page: each is the original hero parameters plus a few changes */
+  var BASEP={};for(var bk in P)BASEP[bk]=P[bk];
+  var SURF={now:{},
+   silk:{SILK:1,FLG:1.9},
+   waves:{SOFT:1,MAG:-.45,REL:.5,rib:150},
+   breath:{FLAT:1,REL:0,FLG:.75,WID:3,ECHO:.1,STR:.28},
+   silkpulse:{SILK:1,FLG:1.9,PULSE:1},
+   diag:{SILK:1,FLG:1.9,PULSE:1,DIAG:1},
+   /* Olga 04.12: vertical stripes again, but as flat notched steps (no ribs), wider; the light of «Дыхание», the diagonal
+      waves and impulses, the grain of the silk */
+   combo:{SAW:1,GRAIN:1,DIAG:1,PULSE:1,REL:0,MAG:-.18,WID:3,ECHO:.1,STR:.3,FLG:1.4,rib:64}};
+  window.RFX_SET=function(name){var o=SURF[name]||{},k;for(k in BASEP)gl.uniform1f(U[k],k in o?o[k]:BASEP[k]);
+   gl.uniform1f(U.FLAT,o.FLAT||0);U.__rib=o.rib||RIB;draw(performance.now())};
+  /* a page may start on another surface: window.RFX_DEFAULT='combo' set before this script */
+  window.RFX_SET(window.RFX_DEFAULT||'combo');}}
 
 /* 2. the turquoise-blue blocks: a still frame of the same flag, drawn to each block's size */
 var SEL='.panel--grad,.panel--deep,.modal__box,.nlead__fig,.art__fig,.ksv__i,.foot--flag';
